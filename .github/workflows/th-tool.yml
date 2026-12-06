@@ -154,9 +154,10 @@ jobs:
           set -euo pipefail
           (cd build/site && python3 -m http.server 8000 --bind 127.0.0.1 > ../http.log 2>&1 &)
           sleep 1
-          case "${{ matrix.image }}" in ubuntu:*) test=test-apt.sh ;; *) test=test-dnf.sh ;; esac
+          # Ubuntu: apt; Red Hat UBI 9: yum, as RHEL users type it; Amazon Linux 2023: dnf
+          case "${{ matrix.image }}" in ubuntu:*) test="test-apt.sh" ;; *ubi*) test="test-dnf.sh" pm=yum ;; *) test="test-dnf.sh" pm=dnf ;; esac
           docker run --rm --network host -v "$PWD/scripts:/s:ro" "${{ matrix.image }}" \
-            sh "/s/$test" http://127.0.0.1:8000 "$VERSION"
+            sh "/s/$test" http://127.0.0.1:8000 "$VERSION" ${pm:-}
 
   publish:
     needs: [check, test]
@@ -190,3 +191,31 @@ jobs:
             echo "### th-tool $VERSION in $PUBLIC_URL"
             echo "versions: $(paste -sd' ' versions.txt)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # A release per published version: who watches the releases of this repository gets an e-mail.
+      - name: GitHub release th-tool-${{ env.VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          tag="th-tool-$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is already released"; exit 0; fi
+          git pull -q --ff-only
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          th-tool @VERSION@ is published in this channel.
+
+          | | |
+          |---|---|
+          | Install | `see https://github.com/krm-demo/linux-native#readme` |
+          | Update | `sudo apt update && sudo apt upgrade th-tool  # or: sudo dnf upgrade th-tool` |
+          | Tested before publishing | `apt install` on Ubuntu 22.04 and 24.04, `dnf install` on Amazon Linux 2023, `yum install` on Red Hat UBI 9; each on x64 and arm64 |
+          | Binaries | https://github.com/krm-demo/th-tool-native/releases/tag/@VERSION@ |
+          | Jars | https://central.sonatype.com/artifact/io.github.krm-demo/th-tool/@VERSION@ |
+          | Run | @RUN_URL@ |
+          NOTES
+          sed -i -e 's/^          //' -e "s|@VERSION@|$VERSION|g" -e "s|@RUN_URL@|$RUN_URL|g" "$RUNNER_TEMP/notes.md"
+          latest=$(printf '%s\n' "$VERSION" $(gh release list --json tagName --jq '.[].tagName' | sed -n 's/^th-tool-//p') | sort -V | tail -1)
+          gh release create "$tag" --target "$(git rev-parse HEAD)" --title "th-tool $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest="$([ "$latest" = "$VERSION" ] && echo true || echo false)"
+          echo "- release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
