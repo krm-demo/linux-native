@@ -14,11 +14,12 @@ th-tool eval '1 + 2'
 th-tool --version
 ```
 
-`th-tool --version` names the jars on Maven Central (`io.github.krm-demo:th-tool:<version>`) that the binary was
-built from, and the workflow run that built it. The repositories keep the last 3 versions.
+Since th-tool 21.36, `th-tool --version` names the jars on Maven Central (`io.github.krm-demo:th-tool:<version>`) that
+the binary was built from, and the workflow run that built it. The repositories keep the last 3 versions.
 
 The package puts the binary into `/usr/bin/th-tool`, and `LICENSE` and `NOTICE` into `/usr/share/doc/th-tool/`.
 It is built from `th-tool-<version>-linux-{x64,arm64}.tar.gz` of the
-[GitHub release of krm-demo/core-utils](https://github.com/krm-demo/core-utils/releases).
+[GitHub release of krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native/releases).
 
-Documentation of th-tool: [krm-demo/core-utils/th-tool](https://github.com/krm-demo/core-utils/tree/main/th-tool).
+How the binaries are made: [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native). Documentation of th-tool:
+[krm-demo/core-utils/th-tool](https://github.com/krm-demo/core-utils/tree/main/th-tool).

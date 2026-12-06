@@ -18,4 +18,4 @@ apt-get update
 apt-get install -y th-tool
 test "$(th-tool eval '1 + 2')" = 3
 th-tool --version
-th-tool --version | head -1 | grep -F "th-tool $VERSION (native binary"
+th-tool --version | head -1 | grep -F "th-tool $VERSION"

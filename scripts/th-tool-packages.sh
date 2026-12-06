@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the .deb and .rpm packages of th-tool for a release of krm-demo/core-utils, from its Linux archives:
+# Builds the .deb and .rpm packages of th-tool for a release of krm-demo/th-tool-native, from its Linux archives:
 #   scripts/th-tool-packages.sh 21.37.1 build/packages
 # -> build/packages/th-tool_21.37.1-1_{amd64,arm64}.deb and th-tool-21.37.1-1.{x86_64,aarch64}.rpm
 # Needs gh (GH_TOKEN) and nfpm. The .rpm files are signed when NFPM_RPM_KEY_FILE (an armored secret key) and
@@ -11,7 +11,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$OUT"
 
-gh release download "$VERSION" --repo krm-demo/core-utils --dir "$work" \
+gh release download "$VERSION" --repo krm-demo/th-tool-native --dir "$work" \
   --pattern "th-tool-$VERSION-checksums.txt" --pattern "th-tool-$VERSION-linux-*.tar.gz"
 (cd "$work" && sha256sum --ignore-missing --strict -c "th-tool-$VERSION-checksums.txt")
 
@@ -34,7 +34,7 @@ section: utils
 priority: optional
 maintainer: krm-demo <krm-demo@users.noreply.github.com>
 vendor: krm-demo
-homepage: https://github.com/krm-demo/core-utils/tree/main/th-tool
+homepage: https://github.com/krm-demo/th-tool-native
 license: Apache-2.0
 description: |-
   Renders Thymeleaf templates (Markdown, HTML, any text) with JSON and properties as variables.
