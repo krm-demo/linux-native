@@ -1,0 +1,53 @@
+# krm-demo/linux-native
+
+Signed **apt** and **dnf** repositories with native command-line tools of [krm-demo](https://github.com/krm-demo):
+single binaries made by [GraalVM native-image](https://www.graalvm.org/latest/reference-manual/native-image/),
+no Java needed. They are served by GitHub Pages at https://krm-demo.github.io/linux-native.
+
+| Tool | What it is |
+| --- | --- |
+| [th-tool](th-tool/README.md) | renders Thymeleaf templates (Markdown, HTML, any text) with JSON and properties as variables |
+
+## Ubuntu, Debian (amd64, arm64)
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://krm-demo.github.io/linux-native/key.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/krm-demo-native.gpg
+sudo curl -fsSL -o /etc/apt/sources.list.d/krm-demo-native.list https://krm-demo.github.io/linux-native/krm-demo-native.list
+sudo apt update && sudo apt install th-tool
+```
+
+## RHEL 9, Rocky/Alma 9, Amazon Linux 2023 (x86_64, aarch64)
+
+```sh
+sudo curl -fsSL -o /etc/yum.repos.d/krm-demo-native.repo https://krm-demo.github.io/linux-native/krm-demo-native.repo
+sudo dnf install th-tool
+```
+
+The binaries need glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+, RHEL 9+, Amazon Linux 2023. There are no
+packages for Amazon Linux 2 or RHEL 8.
+
+## The signing key
+
+[`key.gpg`](key.gpg) is the key that also signs the jars of krm-demo on Maven Central
+(fingerprint `10D6 1A25 CC41 F8A2 532A  4E29 0436 EE14 6A37 2544`). It signs the apt `Release` file, the dnf
+`repomd.xml` and every `.rpm`.
+
+## How the repositories are made
+
+Nobody edits the `gh-pages` branch by hand. When a tool is released, its repository sends a `repository_dispatch`
+event, and the workflow in [`.github/workflows`](.github/workflows):
+
+1. builds `.deb` and `.rpm` packages ([nfpm](https://nfpm.goreleaser.com)) from the Linux archives of the release,
+   after checking their SHA-256, for the last 3 versions in [`versions.txt`](versions.txt) and the new one;
+2. builds and signs the apt and dnf repositories ([`scripts/site.sh`](scripts/site.sh));
+3. installs the tool with `apt` (Ubuntu 22.04, 24.04) and `dnf` (UBI 9, Amazon Linux 2023), on x64 and arm64, from
+   the new site served locally;
+4. only then force-pushes `gh-pages` (no history of old packages) and commits `versions.txt`.
+
+Secrets of this repository: `GPG_SIGNING_KEY` (base64 of the exported secret key) and `GPG_PASSPHRASE`.
+
+## Other channels
+
+- macOS and Linux: [krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native) (`brew install`)
+- Windows: [krm-demo/scoop-native](https://github.com/krm-demo/scoop-native) (`scoop install`)

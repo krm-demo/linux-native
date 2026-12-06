@@ -1,0 +1,160 @@
+# Publishes the apt and dnf repositories (GitHub Pages, branch gh-pages) with th-tool of a release of
+# krm-demo/core-utils:
+# - core-utils sends repository_dispatch "th-tool-release" with {"version": "..."} once the native archives are
+#   attached to its GitHub release (they are built from the jars on Maven Central);
+# - by hand: Actions → th-tool → Run workflow, with the version.
+# The repositories keep the last 3 versions (versions.txt): every run rebuilds the packages of all of them from the
+# archives of their releases, signs them, tests "apt install" and "dnf install" in containers (x64 and arm64) against
+# the new site served locally, and only then force-pushes gh-pages and commits versions.txt.
+#
+# Secrets (the key that signs the jars on Maven Central; its public part is key.gpg):
+#   GPG_SIGNING_KEY  base64 of the exported secret key
+#   GPG_PASSPHRASE   its passphrase
+name: th-tool
+
+on:
+  repository_dispatch:
+    types: [th-tool-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "a release of krm-demo/core-utils with native archives, like 21.37.1"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: th-tool
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version || github.event.client_payload.version }}
+  KEEP: 3
+  NFPM_VERSION: 2.49.0
+  PUBLIC_URL: https://krm-demo.github.io/linux-native
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versions
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a version: '$VERSION'" >&2; exit 1; }
+          { cat versions.txt; echo "$VERSION"; } | grep . | sort -uV | tail -n "$KEEP" > build-versions.txt
+          grep -qx "$VERSION" build-versions.txt || { echo "$VERSION is older than the last $KEEP versions" >&2; exit 1; }
+          echo "versions: $(paste -sd' ' build-versions.txt)"
+
+      - name: Tools (nfpm, createrepo_c)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh release download "v$NFPM_VERSION" --repo goreleaser/nfpm \
+            --pattern "nfpm_${NFPM_VERSION}_amd64.deb" --pattern checksums.txt
+          sha256sum --ignore-missing --strict -c checksums.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "./nfpm_${NFPM_VERSION}_amd64.deb" createrepo-c > /dev/null
+          nfpm --version | head -3
+
+      - name: Signing key
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$GPG_SIGNING_KEY" ] || { echo "no secret GPG_SIGNING_KEY (see README.md)" >&2; exit 1; }
+          echo -n "$GPG_SIGNING_KEY" | base64 --decode | gpg --batch --import
+          # the secret key must be the one of key.gpg, which users import
+          want=$(gpg --batch --with-colons --show-keys key.gpg | awk -F: '$1 == "fpr" {print $10; exit}')
+          gpg --batch --list-secret-keys --with-colons | grep -qx "fpr:::::::::$want:" \
+            || { echo "the secret key is not the key $want of key.gpg" >&2; exit 1; }
+          gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+            --armor --export-secret-keys "$want" > "$RUNNER_TEMP/rpm-key.asc"
+          echo "NFPM_RPM_KEY_FILE=$RUNNER_TEMP/rpm-key.asc" >> "$GITHUB_ENV"
+
+      - name: Packages
+        env:
+          NFPM_RPM_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          while read -r v; do scripts/th-tool-packages.sh "$v" build/packages; done < build-versions.txt
+
+      - name: Site
+        run: scripts/site.sh build/packages site "$PUBLIC_URL"
+
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rpm-key.asc"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            site/
+            build-versions.txt
+          include-hidden-files: true
+          retention-days: 7
+
+  test:
+    needs: site
+    name: test ${{ matrix.image }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        image:
+          - ubuntu:24.04
+          - ubuntu:22.04
+          - registry.access.redhat.com/ubi9/ubi:latest
+          - amazonlinux:2023
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: build
+      - name: Install from the site served at localhost
+        run: |
+          set -euo pipefail
+          (cd build/site && python3 -m http.server 8000 --bind 127.0.0.1 > ../http.log 2>&1 &)
+          sleep 1
+          case "${{ matrix.image }}" in ubuntu:*) test=test-apt.sh ;; *) test=test-dnf.sh ;; esac
+          docker run --rm --network host -v "$PWD/scripts:/s:ro" "${{ matrix.image }}" \
+            sh "/s/$test" http://127.0.0.1:8000 "$VERSION"
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: build
+      - name: gh-pages (force-push) and versions.txt
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          (
+            cd build/site
+            git init -q -b gh-pages
+            git add -A
+            git commit -q -m "th-tool: $(paste -sd' ' ../build-versions.txt)"
+            git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+          )
+          cp build/build-versions.txt versions.txt
+          git add versions.txt
+          if git diff --cached --quiet; then echo "versions.txt is unchanged"; exit 0; fi
+          git commit -m "th-tool $VERSION"
+          git push
+          {
+            echo "### th-tool $VERSION in $PUBLIC_URL"
+            echo "versions: $(paste -sd' ' versions.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"
