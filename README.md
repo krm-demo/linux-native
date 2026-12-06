@@ -23,8 +23,11 @@ sudo apt update && sudo apt install th-tool
 
 ```sh
 sudo curl -fsSL -o /etc/yum.repos.d/krm-demo-native.repo https://krm-demo.github.io/linux-native/krm-demo-native.repo
-sudo dnf install th-tool
+sudo dnf install th-tool     # or: sudo yum install th-tool
 ```
+
+`yum` works the same: on RHEL 9 it is `dnf` under its old name, and reads the same `.repo` file. The tests install
+with `yum` on Red Hat UBI 9 and with `dnf` on Amazon Linux 2023.
 
 The binaries need glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+, RHEL 9+, Amazon Linux 2023. There are no
 packages for Amazon Linux 2 or RHEL 8.
@@ -47,6 +50,9 @@ binaries). When it is newer than the last line of [`versions.txt`](versions.txt)
 3. installs the tool with `apt` (Ubuntu 22.04, 24.04) and `dnf` (UBI 9, Amazon Linux 2023), on x64 and arm64, from
    the new site served locally;
 4. only then force-pushes `gh-pages` (no history of old packages) and commits `versions.txt`.
+
+After publishing, the workflow creates a release `th-tool-<version>` here, with what was tested and the run:
+**Watch → Custom → Releases** on this repository to get an e-mail for every version that reaches this channel.
 
 Secrets of this repository: `GPG_SIGNING_KEY` (base64 of the exported secret key) and `GPG_PASSPHRASE`.
 

@@ -4,7 +4,7 @@ Set up the repository once (see the [README](../README.md)), then:
 
 | | Ubuntu, Debian | RHEL 9, Amazon Linux 2023 |
 | --- | --- | --- |
-| Install | `sudo apt install th-tool` | `sudo dnf install th-tool` |
+| Install | `sudo apt install th-tool` | `sudo dnf install th-tool` (or `yum`) |
 | Update | `sudo apt update && sudo apt upgrade th-tool` | `sudo dnf upgrade th-tool` |
 | An older version | `sudo apt install th-tool=<version>-1` | `sudo dnf install th-tool-<version>` |
 | Remove | `sudo apt remove th-tool` | `sudo dnf remove th-tool` |
