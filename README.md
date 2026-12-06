@@ -35,11 +35,12 @@ packages for Amazon Linux 2 or RHEL 8.
 
 ## How the repositories are made
 
-Nobody edits the `gh-pages` branch by hand. When a tool is released, its repository sends a `repository_dispatch`
-event, and the workflow in [`.github/workflows`](.github/workflows):
+Nobody edits the `gh-pages` branch by hand. Every 30 minutes the workflow in [`.github/workflows`](.github/workflows)
+looks at the latest release of [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native) (the native
+binaries). When it is newer than the last line of [`versions.txt`](versions.txt), it:
 
 1. builds `.deb` and `.rpm` packages ([nfpm](https://nfpm.goreleaser.com)) from the Linux archives of the release,
-   after checking their SHA-256, for the last 3 versions in [`versions.txt`](versions.txt) and the new one;
+   after checking their SHA-256, for the new version and the last ones in `versions.txt` (3 in all);
 2. builds and signs the apt and dnf repositories ([`scripts/site.sh`](scripts/site.sh));
 3. installs the tool with `apt` (Ubuntu 22.04, 24.04) and `dnf` (UBI 9, Amazon Linux 2023), on x64 and arm64, from
    the new site served locally;

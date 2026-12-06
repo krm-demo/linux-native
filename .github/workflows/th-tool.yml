@@ -1,8 +1,7 @@
-# Publishes the apt and dnf repositories (GitHub Pages, branch gh-pages) with th-tool of a release of
-# krm-demo/core-utils:
-# - core-utils sends repository_dispatch "th-tool-release" with {"version": "..."} once the native archives are
-#   attached to its GitHub release (they are built from the jars on Maven Central);
-# - by hand: Actions → th-tool → Run workflow, with the version.
+# Publishes the apt and dnf repositories (GitHub Pages, branch gh-pages) with th-tool of each release of
+# krm-demo/th-tool-native (the native binaries, built there from the jars on Maven Central):
+# - every 30 minutes: when its latest release is newer than the last line of versions.txt;
+# - by hand: Actions → th-tool → Run workflow, with a version (or empty: the latest, if newer).
 # The repositories keep the last 3 versions (versions.txt): every run rebuilds the packages of all of them from the
 # archives of their releases, signs them, tests "apt install" and "dnf install" in containers (x64 and arm64) against
 # the new site served locally, and only then force-pushes gh-pages and commits versions.txt.
@@ -13,13 +12,14 @@
 name: th-tool
 
 on:
-  repository_dispatch:
-    types: [th-tool-release]
+  schedule:
+    - cron: "27,57 * * * *"
   workflow_dispatch:
     inputs:
       version:
-        description: "a release of krm-demo/core-utils with native archives, like 21.37.1"
-        required: true
+        description: "a release of krm-demo/th-tool-native, like 21.37.1 (empty: its latest, if newer than here)"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -29,15 +29,44 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERSION: ${{ inputs.version || github.event.client_payload.version }}
   KEEP: 3
   NFPM_VERSION: 2.49.0
   PUBLIC_URL: https://krm-demo.github.io/linux-native
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WANTED: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: A newer release of th-tool-native?
+        id: check
+        run: |
+          set -euo pipefail
+          published=$(sort -V versions.txt | tail -1)
+          VERSION=${WANTED:-$(gh release view --repo krm-demo/th-tool-native --json tagName --jq .tagName 2>/dev/null || true)}
+          echo "published here: ${published:-none}; to publish: ${VERSION:-none}"
+          if [ -z "$VERSION" ]; then
+            echo "- krm-demo/th-tool-native has no release yet" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "not a version: '$VERSION'" >&2; exit 1; }
+          if [ -z "$WANTED" ] && [ -n "$published" ] \
+             && [ "$(printf '%s\n' "$published" "$VERSION" | sort -V | tail -1)" = "$published" ]; then
+            echo "- th-tool $published is published: nothing newer" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "- th-tool $VERSION: testing and publishing" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
   site:
+    needs: check
+    if: needs.check.outputs.version
     runs-on: ubuntu-latest
     env:
+      VERSION: ${{ needs.check.outputs.version }}
       GH_TOKEN: ${{ github.token }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
     steps:
@@ -46,7 +75,6 @@ jobs:
       - name: Versions
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a version: '$VERSION'" >&2; exit 1; }
           { cat versions.txt; echo "$VERSION"; } | grep . | sort -uV | tail -n "$KEEP" > build-versions.txt
           grep -qx "$VERSION" build-versions.txt || { echo "$VERSION is older than the last $KEEP versions" >&2; exit 1; }
           echo "versions: $(paste -sd' ' build-versions.txt)"
@@ -101,9 +129,11 @@ jobs:
           retention-days: 7
 
   test:
-    needs: site
+    needs: [check, site]
     name: test ${{ matrix.image }} ${{ matrix.arch }}
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -129,8 +159,10 @@ jobs:
             sh "/s/$test" http://127.0.0.1:8000 "$VERSION"
 
   publish:
-    needs: test
+    needs: [check, test]
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
