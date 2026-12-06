@@ -1,5 +1,7 @@
 # krm-demo/linux-native
 
+[th-tool docs](https://github.com/krm-demo/core-utils/tree/main/th-tool#readme) · [core-utils](https://github.com/krm-demo/core-utils) · [th-tool-native](https://github.com/krm-demo/th-tool-native) · [homebrew-native](https://github.com/krm-demo/homebrew-native) · [scoop-native](https://github.com/krm-demo/scoop-native) · **linux-native**
+
 Signed **apt** and **dnf** repositories with native command-line tools of [krm-demo](https://github.com/krm-demo):
 single binaries made by [GraalVM native-image](https://www.graalvm.org/latest/reference-manual/native-image/),
 no Java needed. They are served by GitHub Pages at https://krm-demo.github.io/linux-native.
@@ -50,5 +52,12 @@ Secrets of this repository: `GPG_SIGNING_KEY` (base64 of the exported secret key
 
 ## Other channels
 
+- every system, and how the binaries are built and checked: [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native) (`install.sh`, archives)
 - macOS and Linux: [krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native) (`brew install`)
 - Windows: [krm-demo/scoop-native](https://github.com/krm-demo/scoop-native) (`scoop install`)
+
+## th-tool itself
+
+What th-tool does, its commands, templates and examples, and the JVM version through JBang:
+[krm-demo/core-utils → th-tool](https://github.com/krm-demo/core-utils/tree/main/th-tool#readme). Its sources and
+issues are there too.

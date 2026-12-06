@@ -79,7 +79,7 @@ jobs:
           grep -qx "$VERSION" build-versions.txt || { echo "$VERSION is older than the last $KEEP versions" >&2; exit 1; }
           echo "versions: $(paste -sd' ' build-versions.txt)"
 
-      - name: Tools (nfpm, createrepo_c)
+      - name: Tools (nfpm, createrepo_c, apt-ftparchive)
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -87,7 +87,7 @@ jobs:
             --pattern "nfpm_${NFPM_VERSION}_amd64.deb" --pattern checksums.txt
           sha256sum --ignore-missing --strict -c checksums.txt
           sudo apt-get update -qq
-          sudo apt-get install -y -qq "./nfpm_${NFPM_VERSION}_amd64.deb" createrepo-c > /dev/null
+          sudo apt-get install -y -qq "./nfpm_${NFPM_VERSION}_amd64.deb" createrepo-c apt-utils > /dev/null
           nfpm --version | head -3
 
       - name: Signing key
