@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>krm-demo/linux-native</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:.75rem;overflow-x:auto}</style>
+</head>
+<body>
+<h1>krm-demo/linux-native</h1>
+<p>apt and dnf repositories with native command-line tools of
+<a href="https://github.com/krm-demo">krm-demo</a>. Sources and instructions:
+<a href="https://github.com/krm-demo/linux-native">github.com/krm-demo/linux-native</a>.</p>
+<p>th-tool versions here: 21.50.1, 21.49.1, 21.48.1</p>
+<h2>Ubuntu, Debian (amd64, arm64)</h2>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://krm-demo.github.io/linux-native/key.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/krm-demo-native.gpg
+sudo curl -fsSL -o /etc/apt/sources.list.d/krm-demo-native.list https://krm-demo.github.io/linux-native/krm-demo-native.list
+sudo apt update &amp;&amp; sudo apt install th-tool</pre>
+<h2>RHEL 9, Rocky/Alma 9, Fedora, Amazon Linux 2023 (x86_64, aarch64)</h2>
+<pre>sudo curl -fsSL -o /etc/yum.repos.d/krm-demo-native.repo https://krm-demo.github.io/linux-native/krm-demo-native.repo
+sudo dnf install th-tool</pre>
+</body>
+</html>
