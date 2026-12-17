@@ -8,7 +8,15 @@ SITE=$2
 URL=$3
 rm -rf "$SITE"
 mkdir -p "$SITE/apt/pool/main/t/th-tool" "$SITE/rpm/x86_64" "$SITE/rpm/aarch64"
-sign() { gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" "$@"; }
+# up to 3 tries: a fresh gpg-agent now and then refuses the loopback passphrase once
+sign() {
+  local attempt
+  for attempt in 1 2 3; do
+    gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" "$@" && return 0
+    echo "try $attempt: gpg failed, restarting gpg-agent" >&2; gpgconf --kill gpg-agent; sleep 5
+  done
+  return 1
+}
 
 cp key.gpg "$SITE/key.gpg"
 touch "$SITE/.nojekyll"
