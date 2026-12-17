@@ -2,6 +2,8 @@
 # krm-demo/th-tool-native (the native binaries, built there from the jars on Maven Central):
 # - every 30 minutes: when its latest release is newer than the last line of versions.txt;
 # - by hand: Actions → th-tool → Run workflow, with a version (or empty: the latest, if newer).
+# A failed run does not wait for the schedule (GitHub runs it hours late at busy times): the job "again" starts this
+# workflow once more for the same version, up to 3 tries.
 # The repositories keep the last 3 versions (versions.txt): every run rebuilds the packages of all of them from the
 # archives of their releases, signs them, tests "apt install" and "dnf install" in containers (x64 and arm64) against
 # the new site served locally, and only then force-pushes gh-pages and commits versions.txt.
@@ -20,6 +22,11 @@ on:
         description: "a release of krm-demo/th-tool-native, like 21.37.1 (empty: its latest, if newer than here)"
         type: string
         required: false
+      attempt:
+        description: "set by the job \"again\" below: which try of this version this is"
+        type: number
+        required: false
+        default: 1
 
 permissions:
   contents: write
@@ -101,8 +108,15 @@ jobs:
           want=$(gpg --batch --with-colons --show-keys key.gpg | awk -F: '$1 == "fpr" {print $10; exit}')
           gpg --batch --list-secret-keys --with-colons | grep -qx "fpr:::::::::$want:" \
             || { echo "the secret key is not the key $want of key.gpg" >&2; exit 1; }
-          gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
-            --armor --export-secret-keys "$want" > "$RUNNER_TEMP/rpm-key.asc"
+          # a fresh gpg-agent now and then refuses the loopback passphrase once ("Bad passphrase - skipped", 21.54.2):
+          # restart the agent and try again, up to 3 times
+          for attempt in 1 2 3; do
+            gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --armor --export-secret-keys "$want" > "$RUNNER_TEMP/rpm-key.asc" && break
+            [ "$attempt" = 3 ] && { echo "::error::gpg does not take the passphrase in 3 tries"; exit 1; }
+            echo "::warning::try $attempt: gpg refused the passphrase, restarting gpg-agent"
+            gpgconf --kill gpg-agent; sleep 5
+          done
           echo "NFPM_RPM_KEY_FILE=$RUNNER_TEMP/rpm-key.asc" >> "$GITHUB_ENV"
 
       - name: Packages
@@ -219,3 +233,23 @@ jobs:
           gh release create "$tag" --target "$(git rev-parse HEAD)" --title "th-tool $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" --latest="$([ "$latest" = "$VERSION" ] && echo true || echo false)"
           echo "- release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+
+  # a run failed: start it again for this version instead of waiting for the schedule
+  again:
+    needs: [check, site, test, publish]
+    if: failure() && needs.check.outputs.version && (inputs.attempt || 1) < 3
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write      # gh workflow run
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.check.outputs.version }}
+      ATTEMPT: ${{ inputs.attempt || 1 }}
+    steps:
+      - run: |
+          set -euo pipefail
+          NEXT=$((ATTEMPT + 1))
+          sleep 120
+          gh workflow run th-tool.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f "version=$VERSION" -f "attempt=$NEXT"
+          echo "- th-tool $VERSION failed: started try $NEXT of 3" >> "$GITHUB_STEP_SUMMARY"
