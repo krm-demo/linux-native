@@ -234,22 +234,32 @@ jobs:
             --notes-file "$RUNNER_TEMP/notes.md" --latest="$([ "$latest" = "$VERSION" ] && echo true || echo false)"
           echo "- release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
-  # a run failed: start it again for this version instead of waiting for the schedule
+  # the run failed, or a job got no runner (cancelled): start it again for this version instead of waiting for the
+  # schedule, up to 3 tries; after the third, open an issue so it never fails silently
   again:
     needs: [check, site, test, publish]
-    if: failure() && needs.check.outputs.version && (inputs.attempt || 1) < 3
+    if: always() && needs.check.outputs.version && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-latest
     permissions:
       actions: write      # gh workflow run
+      issues: write       # gh issue create
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.check.outputs.version }}
       ATTEMPT: ${{ inputs.attempt || 1 }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - run: |
           set -euo pipefail
+          if [ "$ATTEMPT" -ge 3 ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --label claude-code \
+              --title "apt and dnf for th-tool $VERSION failed 3 times" \
+              --body "The third try failed: $RUN. The schedule may still pick it up; check the logs and start it by hand if needed."
+            echo "- apt and dnf for th-tool $VERSION failed 3 times: opened an issue" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           NEXT=$((ATTEMPT + 1))
           sleep 120
           gh workflow run th-tool.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
             -f "version=$VERSION" -f "attempt=$NEXT"
-          echo "- th-tool $VERSION failed: started try $NEXT of 3" >> "$GITHUB_STEP_SUMMARY"
+          echo "- apt and dnf for th-tool $VERSION failed: started try $NEXT of 3" >> "$GITHUB_STEP_SUMMARY"
