@@ -1,0 +1,32 @@
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Fri, 18 Dec 2026 20:27:28 +0000
+Description: Native command-line tools of krm-demo
+Label: krm-demo-native
+Origin: krm-demo
+Suite: stable
+MD5Sum:
+ 111d7f137ada827384e8f8b4c4fc2e6d              204 Release
+ 6e661014da953eac50e7bd232be09da9             2472 main/binary-amd64/Packages
+ a9625d22dbbcd81e9a7ccdae7e6e12eb              970 main/binary-amd64/Packages.gz
+ 45865e6207b9dafbbd739efaefecea71             2472 main/binary-arm64/Packages
+ bf230dc1e21715855961c4cabf18a624              970 main/binary-arm64/Packages.gz
+SHA1:
+ 443b8533b8213d1dbfbfc3cdb3d7242b934a63e3              204 Release
+ 3d03ec8bdbc98c263dbe6f05caf4573fe2580e22             2472 main/binary-amd64/Packages
+ 9782f29f387e60f15c1917d208376bc4ef9bd360              970 main/binary-amd64/Packages.gz
+ 1e1a193efb969eabc8d0e8e64c6b55374ea9bd24             2472 main/binary-arm64/Packages
+ 512e1d7bead3a3bc298ae7c2fa4bcc4ffe163805              970 main/binary-arm64/Packages.gz
+SHA256:
+ 8f683dbb43aca34b4f353e3671c492140c9df4542ce2b8a4bdf36573069d37ae              204 Release
+ d3a313c507e9e498b9eab9dc443b16a274cd81cd6507b3452ff41ed28ab975a5             2472 main/binary-amd64/Packages
+ fc690d2b66821df69c59d16b2cc9917d25ee8d922e25b24559ecef6cc85ccd51              970 main/binary-amd64/Packages.gz
+ 21f2a826ef901434ef9a125e252d1ade9b808d82987f766032f266a127ef5b50             2472 main/binary-arm64/Packages
+ b8fab52ef5661efb2cdedc519241ff84f658ec693b01a8871ad77b1504043ab0              970 main/binary-arm64/Packages.gz
+SHA512:
+ 2502e9a3e8e0322f9197e70f668cfb00b21d3890fead95abe3853a213279fc95812f6a5a4d3a6ff50a13d215e3210062806c282aafb7d885606dd7d08d78c86b              204 Release
+ 002f452dc56f94a35e12a43e3deb8e6180d4c8cec750961d645f18814d21faa1ad138f4793e54eb46ea9cddef6b21dbbfec2ae928cc5140542fee841d2f2a077             2472 main/binary-amd64/Packages
+ 9b77691d57e0dc48d8a126598b2bdb342f0d10c28412cdd63280b4057e4d7584f6725782dc4695ee3fffa9864b831fb84a6dd02faee4c3de1813fe64fb6df19e              970 main/binary-amd64/Packages.gz
+ 522f581a8628976e882ba251dcb3b787986114fddb9321b4d0f07cc1d8c84c071009fcedae722243343557ec3dfd5c0dc7bf26f8d4ba7093222201ed56a6d8f3             2472 main/binary-arm64/Packages
+ 5004bfef431cd54155aa678367133cd9c604d7581f855ffae51c099550113c01a7e42afd0701798d57bafd6eeac3ae8447957ddf9744b086a71a616dd2378524              970 main/binary-arm64/Packages.gz
