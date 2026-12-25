@@ -1,0 +1,54 @@
+Package: th-tool
+Architecture: arm64
+Version: 21.57.1-1
+Priority: optional
+Section: utils
+Maintainer: krm-demo <krm-demo@users.noreply.github.com>
+Installed-Size: 91214
+Depends: libc6 (>= 2.34)
+Filename: pool/main/t/th-tool/th-tool_21.57.1-1_arm64.deb
+Size: 33324144
+MD5sum: 3aa75ad37db61a4fd812abdf2448153a
+SHA1: b508dbc5d666d4391cd2dc11404dbebc177f5146
+SHA256: be7c05c74573b5e9fdc24e000b8dfbd2dd2af9424dd5bc88ec0b2f1737685740
+SHA512: 345e79c2b9f57f7599742e301d41c07d80d862d29f016147a7d85033155cc69c6284051e633746bbe49b61faebb4cd69da0cdd99a0c7bc742171e74971d804df
+Homepage: https://github.com/krm-demo/th-tool-native
+Description: Renders Thymeleaf templates (Markdown, HTML, any text) with JSON and properties as variables.
+ A native binary (GraalVM native-image) of io.github.krm-demo:th-tool:21.57.1 from Maven Central.
+
+Package: th-tool
+Architecture: arm64
+Version: 21.57.2-1
+Priority: optional
+Section: utils
+Maintainer: krm-demo <krm-demo@users.noreply.github.com>
+Installed-Size: 92174
+Depends: libc6 (>= 2.34)
+Filename: pool/main/t/th-tool/th-tool_21.57.2-1_arm64.deb
+Size: 33603790
+MD5sum: f2dcaaa9168f6363b856d27ba242c53b
+SHA1: db27505a352433ea0b15a38211069169087ef9f0
+SHA256: 8eb840b2c2f4e8b8af3687d9710394477495a442bd74219f6faf85ba58fb67d4
+SHA512: 8a63c34c1f85990d996ec6a29bc37c44d1b04e7e1e5eea4696bfb3b1e455ecd17ecbba64e3be742c030f425baa2c7b534605d72fa3807f544db84995db68fd9a
+Homepage: https://github.com/krm-demo/th-tool-native
+Description: Renders Thymeleaf templates (Markdown, HTML, any text) with JSON and properties as variables.
+ A native binary (GraalVM native-image) of io.github.krm-demo:th-tool:21.57.2 from Maven Central.
+
+Package: th-tool
+Architecture: arm64
+Version: 21.58.1-1
+Priority: optional
+Section: utils
+Maintainer: krm-demo <krm-demo@users.noreply.github.com>
+Installed-Size: 92174
+Depends: libc6 (>= 2.34)
+Filename: pool/main/t/th-tool/th-tool_21.58.1-1_arm64.deb
+Size: 33565130
+MD5sum: 595a350696b2c3dc6670a79cfc696313
+SHA1: 9fdd0378d81e170dc4251138fabc6d5158b636d8
+SHA256: d9177aeeae71382c511d736fa59a990c8585fcec0eeaa27bedc78909a1dc9372
+SHA512: e2963e5ac268ba3fa26ddfea7b982f0d76b05ff9d6f04b266cccd59f17d507f8eaf72d5c1e74f28db5b81db746e8af7f020377f4155c82d5c27a4d34fe58c51f
+Homepage: https://github.com/krm-demo/th-tool-native
+Description: Renders Thymeleaf templates (Markdown, HTML, any text) with JSON and properties as variables.
+ A native binary (GraalVM native-image) of io.github.krm-demo:th-tool:21.58.1 from Maven Central.
+
