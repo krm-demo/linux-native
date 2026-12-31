@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Thu, 31 Dec 2026 17:28:03 +0000
+Description: Native command-line tools of krm-demo
+Label: krm-demo-native
+Origin: krm-demo
+Suite: stable
+MD5Sum:
+ 940c8cc2489287ef9ebab03e7a111ee2              204 Release
+ adb201e9c09475d5336e6ab0ca6e2186             2481 main/binary-amd64/Packages
+ 732d7acec74d47c353443db30c429a23              969 main/binary-amd64/Packages.gz
+ 0b7adf5c072df43d1a268dfb0cb180c7             2481 main/binary-arm64/Packages
+ 097e9fed3c441b3ae9b24034d37105a4              970 main/binary-arm64/Packages.gz
+SHA1:
+ 8b1cac455a2ef9c6d35edb090ee8de1184545e45              204 Release
+ 7f8a825c4d4aa7f1d0eebd5350102ed81a476d00             2481 main/binary-amd64/Packages
+ 2e18653f4350b5b5a00101181417f7213466ead3              969 main/binary-amd64/Packages.gz
+ cfe320663e23cc2e92fc981c8199f75ceb9e2b5b             2481 main/binary-arm64/Packages
+ f3a3520f3ca8662f581511b5eda843e4d2e59d6c              970 main/binary-arm64/Packages.gz
+SHA256:
+ 64701b52db096cf566a68c8128025b9ba74c2e30799c74bfbd063f93edcb40d0              204 Release
+ 0242963403c30f46c0bbb18b996b8b9f84492c6d8147870dfbaf957577ed19d3             2481 main/binary-amd64/Packages
+ 69918308ad28b61196e7be8e19bf183079f81cb28646e6193d94208e8c2928c3              969 main/binary-amd64/Packages.gz
+ 3fa163f6ea2b295269b5c090739bae865b7d0e73977255a48272a8f1976bd633             2481 main/binary-arm64/Packages
+ f6bde319da3449dd1349fc3f99aa521f6156496096f3cfb3a10b858833e3d6c4              970 main/binary-arm64/Packages.gz
+SHA512:
+ ab9b501aff7f37b9e13f85566ddf233bbdf4c15d814445afad8ed9383960ad60c0f2268e24890fed5eb60ac073d15fee70c6a2089240b374785b1740a05e26e1              204 Release
+ caa02eb36dda6ce92df1570b6f406e056100f8d2214748d2dd60be673b05c54cb08fc1231480d822120f7b983b753c2e0820df79577ef6d59cb963689f9e1410             2481 main/binary-amd64/Packages
+ 1fa724eddbb3fd4ada116d286918b7b5352d47067d3ba609fa55f1a060c1b3c894611035d12e30f3a503aa97e1044107bb0412f6fc8fd5f72d75dc920eeb98f9              969 main/binary-amd64/Packages.gz
+ 5898492990444ff34220de842dedb39fd4a04a3f978e0aaae4d1b00738955979c495ec8fc62a85e6a6d2b2d346bc6db1b54ab9993567cdecc0b7995321d22aa2             2481 main/binary-arm64/Packages
+ d0457f0271de850dfb888b0c96dabd18448c25d375ea215c53a02740602959ecab0f0f7c1aacfde3fa7d1bc1c289546bc6e22426afe7ce160cd31803d5c972a9              970 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQQQ1holzEH4olMqTikENu4UajclRAUCazaQowAKCRAENu4Uajcl
+RGD8AP0VZh6VeWEN7qfDJkVcP2ZABxuOimCBFFRv1DT3ubVFcQD+Pk+grgAVVsDW
+1QSvMtXV90f9vooEj8QcC2nzu1H7FQY=
+=/rnY
+-----END PGP SIGNATURE-----

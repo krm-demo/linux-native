@@ -1,0 +1,1 @@
+deb [signed-by=/etc/apt/keyrings/krm-demo-native.gpg] https://krm-demo.github.io/linux-native/apt stable main
